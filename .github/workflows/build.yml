@@ -40,9 +40,14 @@ jobs:
 
       - name: Run tests
         run: java -jar tools/junit.jar execute --class-path "test-out;out;dist/sqlite-jdbc.jar" --scan-class-path test-out
-
       - name: Make JAR
-        run: jar --create --file dist/app.jar --main-class outfitly.Main -C out .
+        run: |
+          Push-Location out
+          jar --extract --file ../dist/sqlite-jdbc.jar
+          Pop-Location
+          Remove-Item out/META-INF/MANIFEST.MF, out/META-INF/versions -Recurse -Force -ErrorAction SilentlyContinue
+          Remove-Item dist/sqlite-jdbc.jar
+          jar --create --file dist/app.jar --main-class outfitly.Main -C out .
 
       - name: Make EXE installer
         run: jpackage --type exe --input dist --main-jar app.jar --name release --app-version 1.0 --win-per-user-install --win-menu --win-shortcut --dest installer
